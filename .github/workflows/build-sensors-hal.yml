@@ -95,6 +95,9 @@ jobs:
           cc_defaults { name: "gralloc_10_usage_bits_defaults" }
           cc_defaults { name: "selinux_policy_version" }
           cc_defaults { name: "vendor_init_defaults" }
+          cc_defaults { name: "process_sdk_version_overrides_defaults" }
+          cc_defaults { name: "shim_libs_defaults" }
+          cc_defaults { name: "vts_target_tests_defaults" }
           BP
           printf '#!/usr/bin/env python3\n' > vendor/lineage/build/tools/roomservice.py
           chmod +x vendor/lineage/build/tools/roomservice.py
