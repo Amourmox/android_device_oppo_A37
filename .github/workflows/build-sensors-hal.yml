@@ -59,8 +59,10 @@ jobs:
           export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
           # LineageOS envsetup.sh sources vendor/lineage/build/envsetup.sh;
           # stub it since this minimal tree builds only one AOSP HAL module.
-          mkdir -p vendor/lineage/build
+          mkdir -p vendor/lineage/build/tools
           touch vendor/lineage/build/envsetup.sh
+          printf '#!/usr/bin/env python3\n' > vendor/lineage/build/tools/roomservice.py
+          chmod +x vendor/lineage/build/tools/roomservice.py
           source build/envsetup.sh
           lunch aosp_arm64-eng
           m -j2 android.hardware.sensors@1.0-impl
