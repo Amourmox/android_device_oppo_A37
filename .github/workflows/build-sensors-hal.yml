@@ -1,0 +1,80 @@
+name: A37M Sensors HAL 1.0 impl (minimal cloud build)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [lineage-18.1]
+    paths:
+      - 'patches/hardware/interfaces/**'
+      - 'patches/build/soong/**'
+      - '.github/workflows/build-sensors-hal.yml'
+      - '.github/aosp-minimal.xml'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            git-core gnupg flex bison build-essential zip curl zlib1g-dev \
+            libc6-dev-i386 libncurses5 lib32ncurses5-dev x11proto-core-dev \
+            libx11-dev lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc \
+            unzip python3 openjdk-11-jdk ccache repo
+          git config --global user.name "A37M Builder"
+          git config --global user.email "builder@local"
+
+      - name: Init minimal LineageOS 18.1 source tree
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/aosp"
+          cd "$GITHUB_WORKSPACE/aosp"
+          repo init -u https://github.com/LineageOS/android.git \
+            -b lineage-18.1 --depth=1 --no-clone-bundle
+          cp "$GITHUB_WORKSPACE/.github/aosp-minimal.xml" .repo/manifests/default.xml
+          git -C .repo/manifests add default.xml
+          git -C .repo/manifests -c user.name=builder -c user.email=builder@local \
+            commit -m "a37m: minimal manifest for sensors HAL build" || true
+          repo sync -c --no-tags --no-clone-bundle -j4 --fail-hard
+
+      - name: Apply A37M platform patches
+        run: |
+          cd "$GITHUB_WORKSPACE/aosp"
+          for p in "$GITHUB_WORKSPACE"/patches/hardware/interfaces/*.patch; do
+            echo "Applying $(basename "$p")"
+            git -C hardware/interfaces apply "$p"
+          done
+          for p in "$GITHUB_WORKSPACE"/patches/build/soong/*.patch; do
+            echo "Applying $(basename "$p")"
+            git -C build/soong apply "$p"
+          done
+
+      - name: Build android.hardware.sensors@1.0-impl
+        run: |
+          cd "$GITHUB_WORKSPACE/aosp"
+          export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+          source build/envsetup.sh
+          lunch aosp_arm64-eng
+          m -j2 android.hardware.sensors@1.0-impl
+          find out/target/product -name 'android.hardware.sensors@1.0-impl.so' -print
+
+      - name: Stage output
+        run: |
+          set -e
+          SO=$(find "$GITHUB_WORKSPACE/aosp/out/target/product" \
+            -name 'android.hardware.sensors@1.0-impl.so' | head -1)
+          test -n "$SO"
+          ls -l "$SO"
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp "$SO" "$GITHUB_WORKSPACE/out/android.hardware.sensors@1.0-impl.so"
+
+      - name: Upload HAL artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: a37m-sensors-hal-1.0-impl
+          path: out/android.hardware.sensors@1.0-impl.so
+          if-no-files-found: error

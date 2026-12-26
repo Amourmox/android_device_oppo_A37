@@ -90,7 +90,7 @@ service wpa_supplicant /vendor/bin/hw/wpa_supplicant \
     disabled
     oneshot
 
-service memsicd3416x /vendor/bin/memsicd3416x
-    class main
-    user system
-    group system input
+# A37M: memsicd3416x (legacy MTK magnetometer daemon) is disabled.
+# Its HAL 1.1 poll() errors caused SensorService to abort system_server,
+# and it emitted ~200 lines/s of compat_ion_ioctl noise. The HIDL adapter
+# also filters MAGNETOMETER/ORIENTATION from getSensorsList().
