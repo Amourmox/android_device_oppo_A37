@@ -39,7 +39,7 @@ jobs:
           git -C .repo/manifests add default.xml
           git -C .repo/manifests -c user.name=builder -c user.email=builder@local \
             commit -m "a37m: minimal manifest for sensors HAL build" || true
-          repo sync -c --no-tags --no-clone-bundle -j4 --fail-hard
+          repo sync -c --no-tags --no-clone-bundle -j4
 
       - name: Apply A37M platform patches
         run: |
