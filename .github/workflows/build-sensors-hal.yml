@@ -87,6 +87,7 @@ jobs:
           cc_defaults { name: "VtsHalProfilerDefaults" }
           cc_defaults { name: "VtsHalDriverDefaults" }
           cc_defaults { name: "llvm-defaults" }
+          cc_defaults { name: "qti_camera_device_defaults" }
           BP
           printf '#!/usr/bin/env python3\n' > vendor/lineage/build/tools/roomservice.py
           chmod +x vendor/lineage/build/tools/roomservice.py
