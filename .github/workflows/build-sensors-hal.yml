@@ -65,8 +65,10 @@ jobs:
           chmod +x vendor/lineage/build/tools/roomservice.py
           # board_config.mk checks prebuilts/vndk/v28/*/Android.bp only for
           # product config; this minimal HAL build needs no prebuilt VNDK libs.
-          mkdir -p prebuilts/vndk/v28/stub
-          touch prebuilts/vndk/v28/stub/Android.bp
+          for v in 27 28 29 30; do
+            mkdir -p "prebuilts/vndk/v${v}/stub"
+            touch "prebuilts/vndk/v${v}/stub/Android.bp"
+          done
           source build/envsetup.sh
           lunch aosp_arm64-eng
           m -j2 android.hardware.sensors@1.0-impl
