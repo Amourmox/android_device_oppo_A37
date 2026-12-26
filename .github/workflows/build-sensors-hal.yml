@@ -57,6 +57,10 @@ jobs:
         run: |
           cd "$GITHUB_WORKSPACE/aosp"
           export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+          # LineageOS envsetup.sh sources vendor/lineage/build/envsetup.sh;
+          # stub it since this minimal tree builds only one AOSP HAL module.
+          mkdir -p vendor/lineage/build
+          touch vendor/lineage/build/envsetup.sh
           source build/envsetup.sh
           lunch aosp_arm64-eng
           m -j2 android.hardware.sensors@1.0-impl
