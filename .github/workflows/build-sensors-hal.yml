@@ -98,6 +98,7 @@ jobs:
           cc_defaults { name: "process_sdk_version_overrides_defaults" }
           cc_defaults { name: "shim_libs_defaults" }
           cc_defaults { name: "vts_target_tests_defaults" }
+          cc_defaults { name: "nvidia_enhancements_defaults" }
           BP
           printf '#!/usr/bin/env python3\n' > vendor/lineage/build/tools/roomservice.py
           chmod +x vendor/lineage/build/tools/roomservice.py
