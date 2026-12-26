@@ -80,6 +80,14 @@ jobs:
               properties: ["cflags"],
           }
           BP
+          # VTS/LLVM defaults referenced by unrelated modules in this minimal tree.
+          mkdir -p vendor/a37m_stub
+          cat > vendor/a37m_stub/Android.bp <<'BP'
+          cc_defaults { name: "vts_proto_fuzzer_default" }
+          cc_defaults { name: "VtsHalProfilerDefaults" }
+          cc_defaults { name: "VtsHalDriverDefaults" }
+          cc_defaults { name: "llvm-defaults" }
+          BP
           printf '#!/usr/bin/env python3\n' > vendor/lineage/build/tools/roomservice.py
           chmod +x vendor/lineage/build/tools/roomservice.py
           # board_config.mk checks prebuilts/vndk/v28/*/Android.bp only for
