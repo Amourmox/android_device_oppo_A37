@@ -80,20 +80,6 @@ jobs:
               properties: ["cflags"],
           }
           BP
-          # The real libsensor.so lives in the device vendor partition; stub it
-          # only so the sensors HAL can link in this minimal tree.
-          mkdir -p vendor/a37m_stub
-          cat > vendor/a37m_stub/dummy.c <<'C'
-          int a37m_sensor_stub_dummy = 0;
-          C
-          cat > vendor/a37m_stub/Android.bp <<'BP'
-          cc_library_shared {
-              name: "libsensor",
-              srcs: ["dummy.c"],
-              vendor: true,
-              proprietary: true,
-          }
-          BP
           printf '#!/usr/bin/env python3\n' > vendor/lineage/build/tools/roomservice.py
           chmod +x vendor/lineage/build/tools/roomservice.py
           # board_config.mk checks prebuilts/vndk/v28/*/Android.bp only for
