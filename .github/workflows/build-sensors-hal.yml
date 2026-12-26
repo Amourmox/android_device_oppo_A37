@@ -60,7 +60,7 @@ jobs:
           # LineageOS envsetup.sh sources vendor/lineage/build/envsetup.sh;
           # stub it since this minimal tree builds only one AOSP HAL module.
           mkdir -p vendor/lineage/build/tools
-          touch vendor/lineage/build/envsetup.sh
+          printf 'fixup_common_out_dir() { :; }\n' > vendor/lineage/build/envsetup.sh
           printf '#!/usr/bin/env python3\n' > vendor/lineage/build/tools/roomservice.py
           chmod +x vendor/lineage/build/tools/roomservice.py
           # board_config.mk checks prebuilts/vndk/v28/*/Android.bp only for
