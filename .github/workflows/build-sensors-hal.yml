@@ -61,6 +61,39 @@ jobs:
           # stub it since this minimal tree builds only one AOSP HAL module.
           mkdir -p vendor/lineage/build/tools
           printf 'fixup_common_out_dir() { :; }\n' > vendor/lineage/build/envsetup.sh
+          # Minimal stand-in for Lineage's vendor/lineage/build/soong/Android.bp
+          # custom module types referenced by the A37 hardware/interfaces patches.
+          mkdir -p vendor/lineage/build/soong
+          cat > vendor/lineage/build/soong/Android.bp <<'BP'
+          soong_config_module_type {
+              name: "mt6755_hal_service_defaults",
+              module_type: "cc_defaults",
+              config_namespace: "lineageGlobalVars",
+              bool_variables: ["default_hal_service_rc"],
+              properties: ["init_rc"],
+          }
+          soong_config_module_type {
+              name: "mt6755_audio_defaults",
+              module_type: "cc_defaults",
+              config_namespace: "lineageGlobalVars",
+              bool_variables: ["legacy_audio_hal"],
+              properties: ["cflags"],
+          }
+          BP
+          # The real libsensor.so lives in the device vendor partition; stub it
+          # only so the sensors HAL can link in this minimal tree.
+          mkdir -p vendor/a37m_stub
+          cat > vendor/a37m_stub/dummy.c <<'C'
+          int a37m_sensor_stub_dummy = 0;
+          C
+          cat > vendor/a37m_stub/Android.bp <<'BP'
+          cc_library_shared {
+              name: "libsensor",
+              srcs: ["dummy.c"],
+              vendor: true,
+              proprietary: true,
+          }
+          BP
           printf '#!/usr/bin/env python3\n' > vendor/lineage/build/tools/roomservice.py
           chmod +x vendor/lineage/build/tools/roomservice.py
           # board_config.mk checks prebuilts/vndk/v28/*/Android.bp only for
