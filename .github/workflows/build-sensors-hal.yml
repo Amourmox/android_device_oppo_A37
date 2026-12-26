@@ -90,6 +90,8 @@ jobs:
           cc_defaults { name: "qti_camera_device_defaults" }
           cc_defaults { name: "disable_postrender_cleanup_defaults" }
           cc_defaults { name: "surfaceflinger_qcom_ext_defaults" }
+          cc_defaults { name: "libapexd-deps" }
+          cc_defaults { name: "surfaceflinger_fod_lib_defaults" }
           BP
           printf '#!/usr/bin/env python3\n' > vendor/lineage/build/tools/roomservice.py
           chmod +x vendor/lineage/build/tools/roomservice.py
