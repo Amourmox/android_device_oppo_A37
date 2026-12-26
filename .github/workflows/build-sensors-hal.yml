@@ -53,6 +53,83 @@ jobs:
             git -C build/soong apply "$p"
           done
 
+      - name: Restrict Soong Android.bp discovery to HAL dependency tree
+        run: |
+          cd "$GITHUB_WORKSPACE/aosp"
+          python3 - <<'PY'
+          p = 'build/soong/ui/build/finder.go'
+          s = open(p).read()
+          needle = '\tandroidBps := f.FindNamedAt(".", "Android.bp")\n'
+          assert needle in s
+          s = s.replace(needle, needle + '\tandroidBps = a37mFilterBps(androidBps)\n', 1)
+          s += '''
+          func a37mFilterBps(list []string) []string {
+              allow := []string{
+                  "Android.bp",
+                  "bionic/libc/Android.bp",
+                  "bionic/libdl/Android.bp",
+                  "bionic/libdl_android/Android.bp",
+                  "bionic/libm/Android.bp",
+                  "build/blueprint/",
+                  "build/soong/",
+                  "build/target/",
+                  "device/generic/arm64/",
+                  "external/boringssl/",
+                  "external/compiler-rt/",
+                  "external/expat/",
+                  "external/golang-protobuf/",
+                  "external/libcxx/",
+                  "external/libcxxabi/",
+                  "external/libcap/",
+                  "external/protobuf/",
+                  "external/selinux/",
+                  "external/zlib/",
+                  "frameworks/native/libs/binder/",
+                  "frameworks/native/libs/binderthreadstate/",
+                  "frameworks/native/libs/sensor/",
+                  "frameworks/native/libs/utils/",
+                  "hardware/interfaces/Android.bp",
+                  "hardware/interfaces/compatibility_matrices/",
+                  "hardware/interfaces/sensors/1.0/",
+                  "hardware/libhardware/",
+                  "libnativehelper/",
+                  "system/core/Android.bp",
+                  "system/core/libbase/",
+                  "system/core/libcutils/",
+                  "system/core/liblog/",
+                  "system/core/libutils/",
+                  "system/libhidl/",
+                  "system/libhwbinder/",
+                  "system/tools/hidl/",
+                  "vendor/a37m_stub/",
+                  "vendor/lineage/build/soong/",
+              }
+              deny := []string{
+                  "system/core/liblog/tests/",
+                  "system/core/libutils/tests/",
+                  "system/core/libbase/tests/",
+                  "system/tools/hidl/test/",
+                  "build/soong/python/tests/",
+              }
+              var out []string
+              for _, f := range list {
+                  ok := false
+                  for _, a := range allow {
+                      if f == a || strings.HasPrefix(f, a) { ok = true; break }
+                  }
+                  if !ok { continue }
+                  for _, d := range deny {
+                      if strings.HasPrefix(f, d) { ok = false; break }
+                  }
+                  if ok { out = append(out, f) }
+              }
+              return out
+          }
+          '''
+          open(p, 'w').write(s)
+          print('filtered Android.bp discovery')
+          PY
+
       - name: Build android.hardware.sensors@1.0-impl
         run: |
           cd "$GITHUB_WORKSPACE/aosp"
